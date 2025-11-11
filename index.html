@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PERIOD — start</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
+
+<!-- Preload logo -->
+<link rel="preload" as="image" href="logo kropla.png">
+<link rel="preload" as="image" href="logo%20kropla.png">
+
+<meta name="theme-color" content="#E76F8F">
+
+<style>
+  :root{
+    --bg:#FFF7F9;
+    --brand:#E76F8F;
+    --btn:#FFD6E0;
+    --btn-hover:#FFB3C6;
+    --text:#2E2A2A;
+  }
+
+  html, body{
+    margin:0; padding:0; min-height:100vh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Quicksand',sans-serif;
+  }
+
+  .wrap{
+    min-height:100vh;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-align:center; padding:24px 16px;
+    background:
+      radial-gradient(900px 600px at -15% -20%, #FFE4ED 0 60%, transparent 61%),
+      radial-gradient(700px 500px at 110% 115%, #FFD6E0 0 60%, transparent 61%),
+      radial-gradient(600px 450px at 80% -10%, #FFF0F5 0 55%, transparent 56%),
+      radial-gradient(500px 400px at 30% 110%, #FFEAF1 0 50%, transparent 51%),
+      var(--bg);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+
+  /* Logo */
+  .logo{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    margin-bottom:16px;
+    min-height:120px; /* zarezerwowane miejsce */
+  }
+  .logo img{
+    width:min(60vw, 240px); height:auto; display:block;
+    opacity:0; transition:opacity .4s ease;
+  }
+  .logo img.is-loaded{ opacity:1; }
+  #logoFallback{ display:none; color:var(--brand); font-size:14px; margin-top:8px; }
+
+  /* Naprzemienny tekst PL/EN */
+  h1{
+    color:var(--brand);
+    font-size:26px; line-height:1.45;
+    max-width:760px; margin:6px 0 4px;
+    min-height:84px;
+    transition:opacity .6s ease, transform .6s ease;
+  }
+  .fade-out{ opacity:0; transform:translateY(-8px); }
+  .fade-in{ opacity:1; transform:translateY(0); }
+
+  /* Przyciski języka */
+  .language{ margin-top:28px; }
+  .btn{
+    background:var(--btn); border:none; border-radius:10px;
+    padding:14px 22px; margin:8px;
+    font-weight:700; cursor:pointer; font-size:16px;
+    transition:background-color .25s ease, transform .15s ease;
+  }
+  .btn:hover{ background:var(--btn-hover); transform:translateY(-1px); }
+  .btn:focus{ outline:3px solid #E76F8F55; outline-offset:2px; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap" role="main" aria-label="Strona powitalna">
+  <!-- LOGO -->
+  <div class="logo">
+    <img id="logoImg" src="" alt="Logo projektu PERIOD" width="240" height="120" />
+    <span id="logoFallback" aria-live="polite">Nie udało się wczytać pliku logo.</span>
+  </div>
+
+  <!-- Naprzemienny tekst PL/EN -->
+  <h1 id="welcome" class="fade-in" aria-live="polite">
+    Witaj w quizie projektu PERIOD. Rozmawiamy o zdrowiu, równości i codziennych doświadczeniach osób menstruujących.
+  </h1>
+
+  <!-- Przyciski języka -->
+  <div class="language" aria-label="Wybór języka">
+    <button class="btn" aria-label="Wybierz język polski" onclick="go('pl')">PL</button>
+    <button class="btn" aria-label="Choose English language" onclick="go('en')">EN</button>
+  </div>
+</div>
+
+<script>
+/* Naprzemienny tekst PL/EN z płynnym fade */
+const lines = [
+  { lang:'pl', text:'Witaj w quizie projektu PERIOD. Rozmawiamy o zdrowiu, równości i codziennych doświadczeniach osób menstruujących.' },
+  { lang:'en', text:'Welcome to the PERIOD project quiz. We talk about health, equity, and everyday experiences of people who menstruate.' }
+];
+let i = 0;
+const el = document.getElementById('welcome');
+
+setInterval(()=>{
+  el.classList.remove('fade-in');
+  el.classList.add('fade-out');
+  setTimeout(()=>{
+    i = (i+1)%lines.length;
+    el.textContent = lines[i].text;
+    el.setAttribute('lang', lines[i].lang);
+    el.classList.remove('fade-out');
+    el.classList.add('fade-in');
+  }, 600);
+}, 5000);
+
+/* Przejście do odpowiedniej wersji quizu */
+function go(lang){
+  if(lang==='pl') window.location.href = 'quiz.html';
+  else window.location.href = 'quiz_en.html';
+}
+
+/* Logo fade-in po załadowaniu */
+const logo = document.getElementById('logoImg');
+const logoNote = document.getElementById('logoFallback');
+const candidates = [
+  'logo kropla.png',
+  'logo%20kropla.png',
+  'img/logo kropla.png',
+  'img/logo%20kropla.png'
+];
+
+(function pickLogo(){
+  let i = 0;
+  function tryNext(){
+    if(i >= candidates.length){
+      logo.style.display = 'none';
+      logoNote.style.display = 'inline';
+      return;
+    }
+    const test = new Image();
+    const src = candidates[i++];
+    test.onload = () => {
+      logo.src = src;
+      requestAnimationFrame(()=> logo.classList.add('is-loaded'));
+    };
+    test.onerror = tryNext;
+    test.src = src;
+  }
+  tryNext();
+})();
+</script>
+
+</body>
+</html>
